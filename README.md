@@ -88,7 +88,7 @@ coverage 11 = 11 -> rank 1, rank 1 (tie)**; edge case T06 shows a 3/3/2 tie -> r
 | Member | Database contribution | Test evidence |
 |---|---|---|
 | Beemnet Yitayh Endalew | Schema design, ER diagram, constraints (`sql/01_schema.sql`) | T01 counts, T05 NULLs |
-| Bareket Legesse Haile | Importer, provenance, materialized view (`app/importer.py`) | T03 idempotency, T04 rejections |
+| Bereket Legesse Haile | Importer, provenance, materialized view (`app/importer.py`) | T03 idempotency, T04 rejections |
 | Meron Wordwosen Kebede | Price-history & market-comparison reports, relational algebra (`sql/reports/01`, `sql/reports/02`) | T12 CLI workflow demo |
 | Ramadan Genemo Ararso | Changes-to-review & coverage reports, group rule (`sql/reports/03`, `sql/reports/04`) | T06 edge-case tie, T10 plan comparison |
 | Tamiralesh Eshetu | Views, triggers, audit trail, review workflow (`sql/03_views_triggers.sql`) | T02 workflow, T07 concurrency, T08 rollback |
