@@ -1,0 +1,5 @@
+    market 3060 stored as: ('Bichena', None, None, None, None)
+[PASS] blank optional fields (admin areas, coordinates) stored as NULL, not empty strings
+[PASS] all 5 Bichena price observations imported despite the missing metadata
+    price rows with usd_price NULL: 0
+[PASS] optional usd_price uses NULL when absent in the source

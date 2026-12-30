@@ -1,0 +1,18 @@
+row counts after the first import of the course snapshot:
+    market             327
+    commodity          96
+    price_observation  66125
+    review_case        2
+    case_audit         2
+    import_batch       2
+    app_user           2
+[PASS] market directory holds all 327 source markets
+[PASS] commodity catalogue holds 96 distinct commodity IDs
+[PASS] all 66,125 WFP price observations loaded (Data_Source.txt: 66,125)
+    price_flag distribution: actual=64286, actual,aggregate=300, aggregate=1539
+[PASS] flag actual preserved exactly (64286 rows)
+[PASS] flag actual,aggregate preserved exactly (300 rows)
+[PASS] flag aggregate preserved exactly (1539 rows)
+[PASS] import_batch stores the SHA-256 of the price file (matches Data_Source.txt)
+    mv_monthly_summary rows (monthly summaries per series): 66125
+[PASS] materialized monthly summary populated at import time

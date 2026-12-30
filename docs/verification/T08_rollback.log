@@ -1,0 +1,2 @@
+[PASS] the invalid write fails the priority CHECK constraint
+[PASS] transaction rolled back completely: neither the case nor its audit record survived

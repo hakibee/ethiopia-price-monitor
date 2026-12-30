@@ -1,0 +1,10 @@
+    inserted 8 test observations for TESTEDGE-A/B/C under batch 7
+    TESTEDGE-A: qualifying_months=3 rank=1
+    TESTEDGE-B: qualifying_months=3 rank=1
+    TESTEDGE-C: qualifying_months=2 rank=3
+[PASS] edge case: both test markets count 3 qualifying months
+[PASS] the tie shares rank 1 (group rule: equal counts, same rank)
+[PASS] a strictly lower count receives rank 3 (competition ranking with gap)
+    assigned pair: [{'market_id': 1831, 'market_name': 'Asayta', 'admin1': 'Afar', 'qualifying_months': 11, 'rank': 1}, {'market_id': 9129, 'market_name': 'Shahigubi', 'admin1': 'Afar', 'qualifying_months': 11, 'rank': 1}]
+[PASS] assigned data: Asayta and Shahigubi tie at 11 months and share rank 1
+[PASS] test records stay distinguishable from the 66,125 source observations (separate batch note + TESTEDGE market names)

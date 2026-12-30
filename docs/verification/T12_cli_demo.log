@@ -1,0 +1,186 @@
+$ python -m app.cli   (analyst session, piped input)
+Ethiopian Market Price Monitor - Section B Group 2 (CS2030 Fall 2026)
+log in as [a]nalyst1 / [r]eviewer1 / [q]uit: 
+=== ANALYST MENU (read-only role app_analyst) ===
+  1) Price history (recursive CTE, missing months shown)
+  2) Market comparison (Asayta vs Shahigubi, EXCEPT for excluded months)
+  3) Changes to review (LAG window function, +/-10% threshold)
+  4) Coverage + group rule (rank markets by qualifying months)
+  5) Drill down into a result (source observations + case history)
+  6) Case status overview
+  7) Monthly summaries (materialized view)
+  q) log out
+> Series: Onions (1 KG), Retail, ETB | months: 2025-01 .. 2025-12 | flags included: actual
+rank [p]air (assigned two markets) or [a]rea Afar: rank | market_id | market_name | admin1 | qualifying_months
+-----+-----------+-------------+--------+------------------
+1    | 1831      | Asayta      | Afar   | 11               
+1    | 9129      | Shahigubi   | Afar   | 11               
+[flags included: actual] rank 1 = markets with the most qualifying months; equal counts share the same rank (group rule)
+
+=== ANALYST MENU (read-only role app_analyst) ===
+  1) Price history (recursive CTE, missing months shown)
+  2) Market comparison (Asayta vs Shahigubi, EXCEPT for excluded months)
+  3) Changes to review (LAG window function, +/-10% threshold)
+  4) Coverage + group rule (rank markets by qualifying months)
+  5) Drill down into a result (source observations + case history)
+  6) Case status overview
+  7) Monthly summaries (materialized view)
+  q) log out
+> Series: Onions (1 KG), Retail, ETB | months: 2025-01 .. 2025-12 | flags included: actual
+market [a]sayta / [s]hahigubi: month      | price   | usd_price | price_flag | price_type | currency | has_qualifying_price
+-----------+---------+-----------+------------+------------+----------+---------------------
+2025-01-01 | 80.00   | 0.64      | actual     | Retail     | ETB      | True                
+2025-02-01 | 50.00   | 0.39      | actual     | Retail     | ETB      | True                
+2025-03-01 | 50.00   | 0.39      | actual     | Retail     | ETB      | True                
+2025-04-01 | MISSING | None      | None       | None       | None     | False               
+2025-05-01 | 80.00   | 0.59      | actual     | Retail     | ETB      | True                
+2025-06-01 | 100.00  | 0.74      | actual     | Retail     | ETB      | True                
+2025-07-01 | 100.00  | 0.72      | actual     | Retail     | ETB      | True                
+2025-08-01 | 100.00  | 0.71      | actual     | Retail     | ETB      | True                
+2025-09-01 | 140.00  | 0.97      | actual     | Retail     | ETB      | True                
+2025-10-01 | 120.00  | 0.81      | actual     | Retail     | ETB      | True                
+2025-11-01 | 80.00   | 0.51      | actual     | Retail     | ETB      | True                
+2025-12-01 | 70.00   | 0.45      | actual     | Retail     | ETB      | True                
+months with a missing price (never zero): ['2025-04-01']
+
+=== ANALYST MENU (read-only role app_analyst) ===
+  1) Price history (recursive CTE, missing months shown)
+  2) Market comparison (Asayta vs Shahigubi, EXCEPT for excluded months)
+  3) Changes to review (LAG window function, +/-10% threshold)
+  4) Coverage + group rule (rank markets by qualifying months)
+  5) Drill down into a result (source observations + case history)
+  6) Case status overview
+  7) Monthly summaries (materialized view)
+  q) log out
+> Series: Onions (1 KG), Retail, ETB | months: 2025-01 .. 2025-12 | flags included: actual
+month      | price_a | price_b | gap   
+-----------+---------+---------+-------
+2025-01-01 | 80.00   | 100.00  | -20.00
+2025-02-01 | 50.00   | 100.00  | -50.00
+2025-03-01 | 50.00   | 60.00   | -10.00
+2025-05-01 | 80.00   | 90.00   | -10.00
+2025-06-01 | 100.00  | 100.00  | 0.00  
+2025-07-01 | 100.00  | 120.00  | -20.00
+2025-08-01 | 100.00  | 120.00  | -20.00
+2025-09-01 | 140.00  | 140.00  | 0.00  
+2025-10-01 | 120.00  | 140.00  | -20.00
+2025-11-01 | 80.00   | 90.00   | -10.00
+2025-12-01 | 70.00   | 100.00  | -30.00
+
+excluded months (EXCEPT): ['2025-04-01']
+matched months: 11   [flags included: actual]
+
+=== ANALYST MENU (read-only role app_analyst) ===
+  1) Price history (recursive CTE, missing months shown)
+  2) Market comparison (Asayta vs Shahigubi, EXCEPT for excluded months)
+  3) Changes to review (LAG window function, +/-10% threshold)
+  4) Coverage + group rule (rank markets by qualifying months)
+  5) Drill down into a result (source observations + case history)
+  6) Case status overview
+  7) Monthly summaries (materialized view)
+  q) log out
+> Series: Onions (1 KG), Retail, ETB | months: 2025-01 .. 2025-12 | flags included: actual
+threshold: month-over-month |change| >= 10%; months separated by a missing month are never compared
+
+--- Asayta ---
+prev_month | month      | prev_price | price  | change_etb | change_pct
+-----------+------------+------------+--------+------------+-----------
+2025-01-15 | 2025-02-15 | 80.00      | 50.00  | -30.00     | -37.5     
+2025-05-15 | 2025-06-15 | 80.00      | 100.00 | 20.00      | 25.0      
+2025-08-15 | 2025-09-15 | 100.00     | 140.00 | 40.00      | 40.0      
+2025-09-15 | 2025-10-15 | 140.00     | 120.00 | -20.00     | -14.3     
+2025-10-15 | 2025-11-15 | 120.00     | 80.00  | -40.00     | -33.3     
+2025-11-15 | 2025-12-15 | 80.00      | 70.00  | -10.00     | -12.5     
+
+--- Shahigubi ---
+prev_month | month      | prev_price | price  | change_etb | change_pct
+-----------+------------+------------+--------+------------+-----------
+2025-02-15 | 2025-03-15 | 100.00     | 60.00  | -40.00     | -40.0     
+2025-05-15 | 2025-06-15 | 90.00      | 100.00 | 10.00      | 11.1      
+2025-06-15 | 2025-07-15 | 100.00     | 120.00 | 20.00      | 20.0      
+2025-08-15 | 2025-09-15 | 120.00     | 140.00 | 20.00      | 16.7      
+2025-10-15 | 2025-11-15 | 140.00     | 90.00  | -50.00     | -35.7     
+2025-11-15 | 2025-12-15 | 90.00      | 100.00 | 10.00      | 11.1      
+
+=== ANALYST MENU (read-only role app_analyst) ===
+  1) Price history (recursive CTE, missing months shown)
+  2) Market comparison (Asayta vs Shahigubi, EXCEPT for excluded months)
+  3) Changes to review (LAG window function, +/-10% threshold)
+  4) Coverage + group rule (rank markets by qualifying months)
+  5) Drill down into a result (source observations + case history)
+  6) Case status overview
+  7) Monthly summaries (materialized view)
+  q) log out
+> Series: Onions (1 KG), Retail, ETB | months: 2025-01 .. 2025-12 | flags included: actual
+market [a]sayta / [s]hahigubi: month of the result (YYYY-MM-DD or YYYY-MM): (no rows)
+no source observations for this month - a missing price, not a zero
+
+=== ANALYST MENU (read-only role app_analyst) ===
+  1) Price history (recursive CTE, missing months shown)
+  2) Market comparison (Asayta vs Shahigubi, EXCEPT for excluded months)
+  3) Changes to review (LAG window function, +/-10% threshold)
+  4) Coverage + group rule (rank markets by qualifying months)
+  5) Drill down into a result (source observations + case history)
+  6) Case status overview
+  7) Monthly summaries (materialized view)
+  q) log out
+> case_id | price_id | status   | priority | filed_reason                                                                                                                                                                                                                                                                                                                                                                                                                             | filed_by  | filed_at                         | decision | decision_reason                                           | resolved_by | resolved_at                      | market_name | obs_date   | price  | price_flag | price_type
+--------+----------+----------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+----------------------------------+----------+-----------------------------------------------------------+-------------+----------------------------------+-------------+------------+--------+------------+-----------
+1       | 53423    | open     | high     | Group-rule result (coverage ranking 2025-01..2025-12, flags: actual): Asayta and Shahigubi tie at 11 qualifying months and share rank 1. This September 2025 observation (140 ETB/kg) is a source observation behind Asayta's count and shows a +40.0% month-over-month change vs August (100 ETB/kg), above the +/-10% review threshold. April 2025 is missing at BOTH markets (no zero assumed), so May is not compared against March. | reviewer1 | 2026-12-23 17:24:03.355030+00:00 | None     | None                                                      | None        | None                             | Asayta      | 2025-09-15 | 140.00 | actual     | Retail    
+2       | 48792    | open     | normal   | Shahigubi March 2025 fell 40.0% vs February (100 -> 60 ETB/kg), above the +/-10% threshold; verify whether the survey reflects a real market move.                                                                                                                                                                                                                                                                                       | reviewer1 | 2026-12-23 17:24:03.355030+00:00 | None     | None                                                      | None        | None                             | Shahigubi   | 2025-03-15 | 60.00  | actual     | Retail    
+4       | 54907    | resolved | normal   | queue order probe A (older)                                                                                                                                                                                                                                                                                                                                                                                                              | reviewer1 | 2026-01-01 09:00:00+00:00        | Keep     | queue-order probe closed                                  | reviewer1   | 2026-12-23 17:24:03.391319+00:00 | Shahigubi   | 2025-11-15 | 90.00  | actual     | Retail    
+5       | 54225    | resolved | normal   | queue order probe B (newer)                                                                                                                                                                                                                                                                                                                                                                                                              | reviewer1 | 2026-01-02 09:00:00+00:00        | Keep     | checked against neighbouring months and the market survey | reviewer1   | 2026-12-23 17:24:03.389985+00:00 | Shahigubi   | 2025-10-15 | 140.00 | actual     | Retail    
+6       | 66126    | resolved | high     | concurrency probe: two resolvers race on this case                                                                                                                                                                                                                                                                                                                                                                                       | reviewer1 | 2026-12-23 17:24:06.214875+00:00 | Keep     | resolver A wins the row lock                              | reviewer1   | 2026-12-23 17:24:06.217250+00:00 | TESTEDGE-A  | 2025-01-15 | 50.00  | actual     | Retail    
+9       | 55550    | resolved | normal   | access-control probe - resolved right away                                                                                                                                                                                                                                                                                                                                                                                               | reviewer1 | 2026-12-23 17:24:07.031809+00:00 | Keep     | probe closed                                              | reviewer1   | 2026-12-23 17:24:07.034778+00:00 | Asayta      | 2025-12-15 | 70.00  | actual     | Retail    
+
+=== ANALYST MENU (read-only role app_analyst) ===
+  1) Price history (recursive CTE, missing months shown)
+  2) Market comparison (Asayta vs Shahigubi, EXCEPT for excluded months)
+  3) Changes to review (LAG window function, +/-10% threshold)
+  4) Coverage + group rule (rank markets by qualifying months)
+  5) Drill down into a result (source observations + case history)
+  6) Case status overview
+  7) Monthly summaries (materialized view)
+  q) log out
+>
+[PASS] analyst session printed the reports incl. missing months and the ranking
+
+$ python -m app.cli   (reviewer session, piped input)
+Ethiopian Market Price Monitor - Section B Group 2 (CS2030 Fall 2026)
+log in as [a]nalyst1 / [r]eviewer1 / [q]uit: 
+=== REVIEWER MENU (reviewer1, role app_reviewer) ===
+  1) Review queue (high priority first, oldest first within priority)
+  2) Open a review case on an observation
+  3) Resolve a case (Keep / Follow up / Insufficient evidence)
+  4) Drill down to source observations
+  q) log out
+> case_id | price_id | priority | filed_reason                                                                                                                                                                                                                                                                                                                                                                                                                             | filed_by  | filed_at                         | market_name | obs_date   | price  | price_flag
+--------+----------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------+----------------------------------+-------------+------------+--------+-----------
+1       | 53423    | high     | Group-rule result (coverage ranking 2025-01..2025-12, flags: actual): Asayta and Shahigubi tie at 11 qualifying months and share rank 1. This September 2025 observation (140 ETB/kg) is a source observation behind Asayta's count and shows a +40.0% month-over-month change vs August (100 ETB/kg), above the +/-10% review threshold. April 2025 is missing at BOTH markets (no zero assumed), so May is not compared against March. | reviewer1 | 2026-12-23 17:24:03.355030+00:00 | Asayta      | 2025-09-15 | 140.00 | actual    
+2       | 48792    | normal   | Shahigubi March 2025 fell 40.0% vs February (100 -> 60 ETB/kg), above the +/-10% threshold; verify whether the survey reflects a real market move.                                                                                                                                                                                                                                                                                       | reviewer1 | 2026-12-23 17:24:03.355030+00:00 | Shahigubi   | 2025-03-15 | 60.00  | actual    
+
+=== REVIEWER MENU (reviewer1, role app_reviewer) ===
+  1) Review queue (high priority first, oldest first within priority)
+  2) Open a review case on an observation
+  3) Resolve a case (Keep / Follow up / Insufficient evidence)
+  4) Drill down to source observations
+  q) log out
+> market [a]sayta / [s]hahigubi: observation date of the source price (YYYY-MM-DD): reason for the review case: priority [n]ormal / [h]igh:   case 10 is open
+
+=== REVIEWER MENU (reviewer1, role app_reviewer) ===
+  1) Review queue (high priority first, oldest first within priority)
+  2) Open a review case on an observation
+  3) Resolve a case (Keep / Follow up / Insufficient evidence)
+  4) Drill down to source observations
+  q) log out
+> case id: decision [k]eep / [f]ollow up / [i]nsufficient evidence: reason for the decision:   resolved
+
+=== REVIEWER MENU (reviewer1, role app_reviewer) ===
+  1) Review queue (high priority first, oldest first within priority)
+  2) Open a review case on an observation
+  3) Resolve a case (Keep / Follow up / Insufficient evidence)
+  4) Drill down to source observations
+  q) log out
+>
+[PASS] reviewer session filed case 10 and resolved it (Keep)
+[PASS] the demo case has FILED and RESOLVED audit records (trigger)

@@ -1,0 +1,9 @@
+[PASS] pg_dump wrote the custom-format backup (678574 bytes)
+[PASS] second (empty) database monitor_restore created
+[PASS] pg_restore loaded the backup into monitor_restore (no warnings)
+    monitor_db: market=330, commodity=96, price_observation=66133, review_case=6, case_audit=10, import_batch=7, app_user=2
+    monitor_restore: market=330, commodity=96, price_observation=66133, review_case=6, case_audit=10, import_batch=7, app_user=2
+[PASS] row counts identical in both databases for all core tables
+[PASS] review history query returns identical output (6 cases)
+[PASS] audit trail identical (10 audit records)
+[PASS] materialized view (66133 rows) and indexes restored identically

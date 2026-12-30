@@ -1,0 +1,72 @@
+PLAN BEFORE the index (idx_price_commodity_date):
+Sort  (cost=2174.98..2175.05 rows=25 width=17) (actual time=1.355..1.365 rows=194 loops=1)
+  Sort Key: ((date_trunc('month'::text, (p.obs_date)::timestamp with time zone))::date), m.market_name
+  Sort Method: quicksort  Memory: 34kB
+  Buffers: shared hit=230
+  ->  Nested Loop  (cost=1164.99..2174.40 rows=25 width=17) (actual time=0.519..1.301 rows=194 loops=1)
+        Buffers: shared hit=230
+        ->  Seq Scan on commodity c  (cost=0.00..2.20 rows=1 width=4) (actual time=0.006..0.011 rows=1 loops=1)
+              Filter: (commodity_id = 173)
+              Rows Removed by Filter: 95
+              Buffers: shared hit=1
+        ->  Hash Join  (cost=1164.99..2171.77 rows=25 width=21) (actual time=0.510..1.239 rows=194 loops=1)
+              Hash Cond: (p.market_id = m.market_id)
+              Buffers: shared hit=229
+              ->  Bitmap Heap Scan on price_observation p  (cost=1153.63..2160.34 rows=25 width=17) (actual time=0.433..1.128 rows=194 loops=1)
+                    Recheck Cond: ((obs_date >= '2025-01-01'::date) AND (obs_date <= '2025-12-31'::date))
+                    Filter: ((commodity_id = 173) AND (unit = 'KG'::text) AND (price_type = 'Retail'::text) AND (currency = 'ETB'::bpchar) AND (price_flag = 'actual'::text))
+                    Rows Removed by Filter: 8911
+                    Heap Blocks: exact=103
+                    Buffers: shared hit=225
+                    ->  Bitmap Index Scan on idx_price_market_date  (cost=0.00..1153.62 rows=9226 width=0) (actual time=0.417..0.417 rows=9105 loops=1)
+                          Index Cond: ((obs_date >= '2025-01-01'::date) AND (obs_date <= '2025-12-31'::date))
+                          Buffers: shared hit=122
+              ->  Hash  (cost=7.27..7.27 rows=327 width=12) (actual time=0.067..0.068 rows=330 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 23kB
+                    Buffers: shared hit=4
+                    ->  Seq Scan on market m  (cost=0.00..7.27 rows=327 width=12) (actual time=0.002..0.029 rows=330 loops=1)
+                          Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.209 ms
+Execution Time: 1.394 ms
+
+PLAN AFTER the index:
+Sort  (cost=367.12..367.19 rows=25 width=17) (actual time=0.391..0.399 rows=194 loops=1)
+  Sort Key: ((date_trunc('month'::text, (p.obs_date)::timestamp with time zone))::date), m.market_name
+  Sort Method: quicksort  Memory: 34kB
+  Buffers: shared hit=63 read=2
+  ->  Nested Loop  (cost=17.32..366.54 rows=25 width=17) (actual time=0.124..0.327 rows=194 loops=1)
+        Buffers: shared hit=57 read=2
+        ->  Seq Scan on commodity c  (cost=0.00..2.20 rows=1 width=4) (actual time=0.006..0.010 rows=1 loops=1)
+              Filter: (commodity_id = 173)
+              Rows Removed by Filter: 95
+              Buffers: shared hit=1
+        ->  Hash Join  (cost=17.32..363.91 rows=25 width=21) (actual time=0.113..0.261 rows=194 loops=1)
+              Hash Cond: (p.market_id = m.market_id)
+              Buffers: shared hit=56 read=2
+              ->  Bitmap Heap Scan on price_observation p  (cost=5.96..352.48 rows=25 width=17) (actual time=0.032..0.145 rows=194 loops=1)
+                    Recheck Cond: ((commodity_id = 173) AND (obs_date >= '2025-01-01'::date) AND (obs_date <= '2025-12-31'::date))
+                    Filter: ((unit = 'KG'::text) AND (price_type = 'Retail'::text) AND (currency = 'ETB'::bpchar) AND (price_flag = 'actual'::text))
+                    Heap Blocks: exact=52
+                    Buffers: shared hit=52 read=2
+                    ->  Bitmap Index Scan on idx_price_commodity_date  (cost=0.00..5.96 rows=133 width=0) (actual time=0.021..0.021 rows=194 loops=1)
+                          Index Cond: ((commodity_id = 173) AND (obs_date >= '2025-01-01'::date) AND (obs_date <= '2025-12-31'::date))
+                          Buffers: shared read=2
+              ->  Hash  (cost=7.27..7.27 rows=327 width=12) (actual time=0.069..0.069 rows=330 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 23kB
+                    Buffers: shared hit=4
+                    ->  Seq Scan on market m  (cost=0.00..7.27 rows=327 width=12) (actual time=0.002..0.029 rows=330 loops=1)
+                          Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=346 read=1
+Planning Time: 0.643 ms
+Execution Time: 0.452 ms
+[PASS] identical results before/after the index (194 rows, same row set and price sum)
+[PASS] before: the planner sequential-scans price_observation (no useful index)
+[PASS] after: the planner switches to an index scan on (commodity_id, obs_date)
+    join nodes in the plan: ->  Hash Join  (cost=17.32..363.91 rows=25 width=21) (actual time=0.113..0.261 rows=194 loops=1)
+[PASS] the report joins the observation rows with market/commodity via a Hash Join
+    sequential scans the planner still keeps (small tables where an index would be slower): ->  Seq Scan on commodity c  (cost=0.00..2.20 rows=1 width=4) (actual time=0.006..0.010 rows=1 loops=1); ->  Seq Scan on market m  (cost=0.00..7.27 rows=327 width=12) (actual time=0.002..0.029 rows=330 loops=1)
+[PASS] planner keeps a sequential scan only on small dimension tables (index would cost more than the heap read)
+[PASS] data and parameters were fixed for both runs; only the index changed

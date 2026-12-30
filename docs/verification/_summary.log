@@ -1,0 +1,78 @@
+VERIFICATION SUMMARY - Ethiopian Market Price Monitor (Section B Group 2)
+==============================================================================
+[PASS] T01_counts: market directory holds all 327 source markets
+[PASS] T01_counts: commodity catalogue holds 96 distinct commodity IDs
+[PASS] T01_counts: all 66,125 WFP price observations loaded (Data_Source.txt: 66,125)
+[PASS] T01_counts: flag actual preserved exactly (64286 rows)
+[PASS] T01_counts: flag actual,aggregate preserved exactly (300 rows)
+[PASS] T01_counts: flag aggregate preserved exactly (1539 rows)
+[PASS] T01_counts: import_batch stores the SHA-256 of the price file (matches Data_Source.txt)
+[PASS] T01_counts: materialized monthly summary populated at import time
+[PASS] T02_review_workflow: both seeded cases are open (case 1 = high, case 2 = normal)
+[PASS] T02_review_workflow: queue lists high priority first
+[PASS] T02_review_workflow: second filing for observation 53423 returns the existing open case 1
+[PASS] T02_review_workflow: the high-priority case stays first regardless of filing time
+[PASS] T02_review_workflow: within a priority, the oldest case comes first (A before B before the newest)
+[PASS] T02_review_workflow: case 5 resolved with decision Keep
+[PASS] T02_review_workflow: exactly one RESOLVED audit record with reviewer and decision (trigger-written)
+[PASS] T02_review_workflow: the FILED audit record exists for the same case
+[PASS] T02_review_workflow: source observation unchanged after resolution (review actions never modify prices)
+[PASS] T02_review_workflow: after closing both probes the queue is back to the two evidence cases
+[PASS] T02_review_workflow: analyst reopening the application sees status and decision of the case
+[PASS] T02_review_workflow: case table +2 (probes) and audit table +4 (2 FILED + 2 RESOLVED) - exactly the workflow steps performed
+[PASS] T03_second_import: second import run exits cleanly
+[PASS] T03_second_import: observation count unchanged after re-import (66,125)
+[PASS] T03_second_import: review history (cases + audit records) byte-identical after re-import
+[PASS] T03_second_import: all 66,125 source rows reported as duplicates; loaded=0
+[PASS] T04_import_rejections: importer completes despite rejected rows
+[PASS] T04_import_rejections: no crafted row entered price_observation
+[PASS] T04_import_rejections: each crafted violation reported with an explicit reason
+[PASS] T04_import_rejections: rejection report lists all 5 rejected rows with reasons
+[PASS] T05_null_optional_fields: blank optional fields (admin areas, coordinates) stored as NULL, not empty strings
+[PASS] T05_null_optional_fields: all 5 Bichena price observations imported despite the missing metadata
+[PASS] T05_null_optional_fields: optional usd_price uses NULL when absent in the source
+[PASS] T06_edge_case_tie: edge case: both test markets count 3 qualifying months
+[PASS] T06_edge_case_tie: the tie shares rank 1 (group rule: equal counts, same rank)
+[PASS] T06_edge_case_tie: a strictly lower count receives rank 3 (competition ranking with gap)
+[PASS] T06_edge_case_tie: assigned data: Asayta and Shahigubi tie at 11 months and share rank 1
+[PASS] T06_edge_case_tie: test records stay distinguishable from the 66,125 source observations (separate batch note + TESTEDGE market names)
+[PASS] T07_concurrency: resolver A commits its resolution
+[PASS] T07_concurrency: resolver B is blocked, then aborts without writing (outcome: False)
+[PASS] T07_concurrency: exactly 1 RESOLVED audit record for the case (not two)
+[PASS] T07_concurrency: final state: status=resolved, decision=reviewer1's Keep, one actor
+[PASS] T08_rollback: the invalid write fails the priority CHECK constraint
+[PASS] T08_rollback: transaction rolled back completely: neither the case nor its audit record survived
+[PASS] T09_access_control: analyst reads the reporting view (932 onion rows incl. test rows)
+[PASS] T09_access_control: analyst INSERT into review_case -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: analyst UPDATE on price_observation -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: analyst DELETE on case_audit -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: reviewer reads the queue (2 open cases)
+[PASS] T09_access_control: reviewer files a case (id 9)
+[PASS] T09_access_control: reviewer resolves a case
+[PASS] T09_access_control: reviewer UPDATE on price_observation -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: reviewer UPDATE on case_audit -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: reviewer direct INSERT into case_audit (audit rows come only from the trigger) -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: reviewer DELETE on review_case -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: importer reads price observations (66133 rows incl. 8 test rows)
+[PASS] T09_access_control: importer SELECT on review_case -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: importer INSERT into review_case -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: importer UPDATE on price_observation -> denied (InsufficientPrivilege)
+[PASS] T09_access_control: importer can refresh the materialized monthly summary (via SECURITY DEFINER fn)
+[PASS] T10_explain_plans: identical results before/after the index (194 rows, same row set and price sum)
+[PASS] T10_explain_plans: before: the planner sequential-scans price_observation (no useful index)
+[PASS] T10_explain_plans: after: the planner switches to an index scan on (commodity_id, obs_date)
+[PASS] T10_explain_plans: the report joins the observation rows with market/commodity via a Hash Join
+[PASS] T10_explain_plans: planner keeps a sequential scan only on small dimension tables (index would cost more than the heap read)
+[PASS] T10_explain_plans: data and parameters were fixed for both runs; only the index changed
+[PASS] T11_restore: pg_dump wrote the custom-format backup (678574 bytes)
+[PASS] T11_restore: second (empty) database monitor_restore created
+[PASS] T11_restore: pg_restore loaded the backup into monitor_restore (no warnings)
+[PASS] T11_restore: row counts identical in both databases for all core tables
+[PASS] T11_restore: review history query returns identical output (6 cases)
+[PASS] T11_restore: audit trail identical (10 audit records)
+[PASS] T11_restore: materialized view (66133 rows) and indexes restored identically
+[PASS] T12_cli_demo: analyst session printed the reports incl. missing months and the ranking
+[PASS] T12_cli_demo: reviewer session filed case 10 and resolved it (Keep)
+[PASS] T12_cli_demo: the demo case has FILED and RESOLVED audit records (trigger)
+
+total checks: 74   passed: 74   failed: 0

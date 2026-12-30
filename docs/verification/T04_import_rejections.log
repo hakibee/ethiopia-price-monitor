@@ -1,0 +1,19 @@
+importer output for the crafted file:
+import started 2026-12-23T17:24:05.350658+00:00 as role app_importer
+--- market directory import: wfp_markets_eth.csv ---
+    loaded=0  already_present=327  rejected=0  batch_id=5
+--- commodity catalogue: loaded=0  already_present=2 ---
+--- price observation import: monitor_rejection_test.csv ---
+    sha256=3cec76fe26c2f629820e9b929cce2d394fe5e28a405f014d896d5212250cc5ab
+    loaded=0  rejected=5  batch_id=6
+    rejection reasons by type: duplicate_of_existing_observation=1, invalid_date=1, missing_price=1, negative_price=1, unknown_market_id=1
+    REJECT line 2: duplicate_of_existing_observation(market_id=1831, date=2025-01-15, commodity_id=67, unit=100 KG, flag=actual)
+    REJECT line 3: negative_price(-5)
+    REJECT line 4: invalid_date(not-a-date)
+    REJECT line 5: unknown_market_id(999999)
+    REJECT line 6: missing_price
+import finished in 0.5s
+[PASS] importer completes despite rejected rows
+[PASS] no crafted row entered price_observation
+[PASS] each crafted violation reported with an explicit reason
+[PASS] rejection report lists all 5 rejected rows with reasons

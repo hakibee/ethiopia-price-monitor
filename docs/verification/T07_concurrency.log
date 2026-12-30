@@ -1,0 +1,6 @@
+    case 6 open on TESTEDGE-A 2025-01-15; two reviewer sessions will race
+    isolation level: READ COMMITTED + SELECT ... FOR UPDATE row lock
+[PASS] resolver A commits its resolution
+[PASS] resolver B is blocked, then aborts without writing (outcome: False)
+[PASS] exactly 1 RESOLVED audit record for the case (not two)
+[PASS] final state: status=resolved, decision=reviewer1's Keep, one actor

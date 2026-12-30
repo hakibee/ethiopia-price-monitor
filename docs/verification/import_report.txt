@@ -1,0 +1,10 @@
+import started 2026-12-23T17:24:00.662145+00:00 as role app_importer
+--- market directory import: wfp_markets_eth.csv ---
+    loaded=327  already_present=0  rejected=0  batch_id=1
+--- commodity catalogue: loaded=96  already_present=0 ---
+--- price observation import: wfp_food_prices_eth.csv ---
+    sha256=22df31f0f8feeb960baff7aa8addb97c349fe20568f997e12ae660780ae4fc5f
+    checksum vs Data_Source.txt: MATCH
+    loaded=66125  rejected=0  batch_id=2
+    rejection reasons by type: none
+import finished in 2.5s

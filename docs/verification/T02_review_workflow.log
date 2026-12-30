@@ -1,0 +1,21 @@
+review queue (open cases):
+    case 1 [high] filed 2026-12-23 17:24:03.355030+00:00 Asayta 2025-09-15 - Group-rule result (coverage ranking 2025-01..2025-12, flags:...
+    case 2 [normal] filed 2026-12-23 17:24:03.355030+00:00 Shahigubi 2025-03-15 - Shahigubi March 2025 fell 40.0% vs February (100 -> 60 ETB/k...
+[PASS] both seeded cases are open (case 1 = high, case 2 = normal)
+[PASS] queue lists high priority first
+[PASS] second filing for observation 53423 returns the existing open case 1
+queue after probes:
+    case 1 [high] 2026-12-23 17:24:03.355030+00:00 - Group-rule result (coverage ranking 2025-01..2025-
+    case 4 [normal] 2026-01-01 09:00:00+00:00 - queue order probe A (older)
+    case 5 [normal] 2026-01-02 09:00:00+00:00 - queue order probe B (newer)
+    case 2 [normal] 2026-12-23 17:24:03.355030+00:00 - Shahigubi March 2025 fell 40.0% vs February (100 -
+[PASS] the high-priority case stays first regardless of filing time
+[PASS] within a priority, the oldest case comes first (A before B before the newest)
+[PASS] case 5 resolved with decision Keep
+    audit records so far: FILED=4, RESOLVED=1
+[PASS] exactly one RESOLVED audit record with reviewer and decision (trigger-written)
+[PASS] the FILED audit record exists for the same case
+[PASS] source observation unchanged after resolution (review actions never modify prices)
+[PASS] after closing both probes the queue is back to the two evidence cases
+[PASS] analyst reopening the application sees status and decision of the case
+[PASS] case table +2 (probes) and audit table +4 (2 FILED + 2 RESOLVED) - exactly the workflow steps performed
